@@ -33,8 +33,7 @@ export function VerifiedInfo() {
           >
             ✕
           </button>
-          <p className="text-3xl" aria-hidden>🤞</p>
-          <p className="mt-2 text-base font-bold">JK, not really. No one would ever endorse me.</p>
+          <p className="text-base font-bold">Trust me, bro.</p>
         </div>
       </dialog>
     </>
