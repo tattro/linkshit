@@ -25,6 +25,7 @@ import { LATEST_LABEL, latestKind } from "@/lib/feeds";
 import { countryName, GEO_COUNTRIES, MAX_GEO_RULES, type GeoRule } from "@/lib/geo";
 import { embedFor } from "@/lib/embeds";
 import { TIP_PROVIDERS } from "@/lib/tips";
+import { OVERLAYS } from "@/lib/overlays";
 import { FONTS, parseStyle, GRADIENT_DIRS, GRADIENT_PRESETS, SHAPES, gradientCss, hasCustomColors } from "@/lib/style";
 import { THEMES } from "@/lib/themes";
 
@@ -994,6 +995,25 @@ export function LookForm({ user, avatar, background }: { user: { theme: string; 
           </div>
         </fieldset>
       )}
+
+      <fieldset>
+        <legend className="mb-2 text-sm font-semibold">Animated overlay</legend>
+        <p className="-mt-1 mb-2 text-xs text-stone-500">Moves on top of your background, behind your links. Looks best on darker colours.</p>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+          {[{ id: "", name: "None", swatch: "repeating-linear-gradient(45deg, #e7e5e4 0 6px, #f5f5f4 6px 12px)" }, ...OVERLAYS].map((o) => (
+            <label key={o.id || "none"} className="cursor-pointer">
+              <input type="radio" name="overlay" value={o.id} defaultChecked={(s.overlay ?? "") === o.id} className="peer sr-only" />
+              <div
+                data-keep-colors
+                className={`flex h-14 items-end rounded-lg p-1.5 text-[11px] font-bold leading-tight ring-stone-900 ring-offset-2 peer-checked:ring-4 peer-focus-visible:ring-4 ${o.id ? "text-white" : "text-stone-600"}`}
+                style={{ background: o.swatch, textShadow: o.id ? "0 1px 2px rgba(0,0,0,.8)" : undefined }}
+              >
+                {o.name}
+              </div>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <fieldset>
         <label className="flex items-start gap-2 text-sm">

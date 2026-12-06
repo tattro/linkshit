@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Style } from "@/db/schema";
+import { isOverlay } from "./overlays";
 
 export const FONTS = [
   { id: "sans", name: "Clean", css: "var(--font-geist-sans), system-ui, sans-serif" },
@@ -80,6 +81,7 @@ export function parseStyle(input: Record<string, unknown>): Style {
   if (font && font !== "sans") style.font = font;
   if (shape && shape !== "rounded") style.shape = shape;
   if (input.chaos === "on") style.chaos = true;
+  if (isOverlay(input.overlay)) style.overlay = input.overlay;
   if (input.bgTint === "dark" || input.bgTint === "light") style.bgTint = input.bgTint;
   return style;
 }
@@ -128,6 +130,6 @@ export function sanitizeStyle(s: Style): Style {
   return parseStyle({
     customColors: custom ? "on" : "", bg: s.bg, text: s.text, button: s.button, buttonText: s.buttonText,
     bgMode: s.bg2 ? "gradient" : "solid", bg2: s.bg2, bgDir: s.bgDir ?? "down",
-    font: s.font, shape: s.shape, chaos: s.chaos ? "on" : "",
+    font: s.font, shape: s.shape, chaos: s.chaos ? "on" : "", overlay: s.overlay,
   });
 }

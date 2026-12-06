@@ -36,6 +36,7 @@ export type Style = {
   shape?: "rounded" | "pill" | "square" | "outline";
   font?: string; // id from FONTS in lib/style.ts
   bgTint?: "dark" | "light"; // wash over a background photo so text stays readable
+  overlay?: "flames" | "stars" | "code" | "aurora" | "ripple"; // animated layer over the background (lib/overlays.ts)
 };
 
 export const users = pgTable(
