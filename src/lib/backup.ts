@@ -9,6 +9,7 @@ export type BackupLink = {
   sensitive?: boolean;
   spotlight?: boolean;
   featured?: boolean;
+  comingSoon?: boolean;
   icon?: string;
   lockCode?: string | null;
   discountCode?: string | null;

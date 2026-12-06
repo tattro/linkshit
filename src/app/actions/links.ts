@@ -77,9 +77,32 @@ async function readLinkForm(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim().slice(0, 100);
   let rawUrl = String(formData.get("url") ?? "").trim();
   if (!title) return { error: "Give the link a title." } as const;
+  // "Website isn't up yet": the link is optional and visitors get a "Coming soon" popup
+  const comingSoon = formData.get("comingSoon") === "on";
+  if (comingSoon) {
+    let url = "";
+    if (rawUrl) {
+      const u = normalizeUrl(rawUrl);
+      if (!u) return { error: `"${rawUrl.slice(0, 80)}" doesn't look like a web address. Leave the Link box empty if the site isn't up yet.` } as const;
+      const bad = await unsafeReason(u);
+      if (bad) return { error: bad } as const;
+      url = u;
+    }
+    const thumb = await readThumb(formData);
+    if (thumb && "error" in thumb) return { error: thumb.error } as const;
+    const price = String(formData.get("price") ?? "").trim().slice(0, 20) || null;
+    return {
+      value: {
+        title, url, comingSoon, startsAt: null, endsAt: null, embed: false, sensitive: false, spotlight: formData.get("spotlight") === "on",
+        icon: cleanIcon(String(formData.get("icon") ?? "")), lockCode: null, discountCode: null, androidUrl: null, countdown: false,
+        music: null, featured: false, videoUrl: null, price, latest: null, geo: null,
+      },
+      thumb, removeThumb: formData.get("removeThumb") === "on" && !thumb,
+    } as const;
+  }
   // Typed the web address into the title box and left the link empty: use it as the link
   if (!rawUrl && /^\S+\.[a-z]{2,}(\/\S*)?$/i.test(title)) rawUrl = title;
-  if (!rawUrl) return { error: "Put the web address in the Link box (e.g. morthvargr.com)." } as const;
+  if (!rawUrl) return { error: "Put the web address in the Link box (e.g. morthvargr.com), or tick \"Website isn't up yet\"." } as const;
   const url = normalizeUrl(rawUrl);
   if (!url) return { error: `"${rawUrl.slice(0, 80)}" doesn't look like a web address. Try something like morthvargr.com.` } as const;
   const unsafe = await unsafeReason(url);
@@ -144,7 +167,7 @@ async function readLinkForm(formData: FormData) {
     image ??= preview.image;
   }
   // A locked link can't play inline, or the lock would be pointless
-  return { value: { title, url, startsAt, endsAt, embed: embed && !lockCode, sensitive, spotlight, icon, lockCode, discountCode, androidUrl, countdown, music, featured: false, videoUrl, price, latest, geo: geo.length ? geo : null }, thumb: image, removeThumb: formData.get("removeThumb") === "on" && !image } as const;
+  return { value: { title, url, comingSoon: false, startsAt, endsAt, embed: embed && !lockCode, sensitive, spotlight, icon, lockCode, discountCode, androidUrl, countdown, music, featured: false, videoUrl, price, latest, geo: geo.length ? geo : null }, thumb: image, removeThumb: formData.get("removeThumb") === "on" && !image } as const;
 }
 
 /** Which section a link sits in: the nearest heading above it, or "none". */
@@ -412,6 +435,7 @@ export async function restorePage(_prev: ActionState, formData: FormData): Promi
     if (l.countdown) fd.set("countdown", "on");
     if (l.sensitive) fd.set("sensitive", "on");
     if (l.spotlight) fd.set("spotlight", "on");
+    if (l.comingSoon) fd.set("comingSoon", "on");
     fd.set("icon", str(l.icon, 16));
     fd.set("lockCode", str(l.lockCode, 40));
     fd.set("discountCode", str(l.discountCode, 40));

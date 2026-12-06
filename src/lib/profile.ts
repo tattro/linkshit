@@ -24,7 +24,7 @@ export const getPublicProfile = cache(async (by: "handle" | "domain", key: strin
     .select({
       id: links.id, title: links.title, url: links.url, embed: links.embed, startsAt: links.startsAt, endsAt: links.endsAt,
       sensitive: links.sensitive, spotlight: links.spotlight, icon: links.icon, offerId: links.offerId,
-      thumbVersion: links.thumbVersion, lockCode: links.lockCode, countdown: links.countdown, discountCode: links.discountCode, heading: links.heading, music: links.music, featured: links.featured, videoUrl: links.videoUrl, price: links.price, latest: links.latest,
+      thumbVersion: links.thumbVersion, lockCode: links.lockCode, countdown: links.countdown, discountCode: links.discountCode, heading: links.heading, music: links.music, featured: links.featured, comingSoon: links.comingSoon, videoUrl: links.videoUrl, price: links.price, latest: links.latest,
     })
     .from(links)
     // Offers the advertiser has paused drop off every page
@@ -33,7 +33,7 @@ export const getPublicProfile = cache(async (by: "handle" | "domain", key: strin
     .orderBy(asc(links.position), asc(links.id));
   const live = offersLast(visibleLinks(rows)).map(({ lockCode, ...l }) => ({ ...l, locked: Boolean(lockCode) }));
   // Redirect mode only kicks in while the chosen link is live
-  const redirectTo = live.find((l) => l.id === user.redirectLinkId && !l.dropsAt)?.id ?? null;
+  const redirectTo = live.find((l) => l.id === user.redirectLinkId && !l.dropsAt && !l.comingSoon)?.id ?? null;
   const qa = user.qaEnabled ? await answeredQuestions(user.id) : [];
   return { user, links: live, redirectTo, qa };
 });
