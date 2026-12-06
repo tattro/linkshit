@@ -15,6 +15,7 @@ import { AskBox } from "./AskBox";
 import { QAFeed } from "./QAFeed";
 import { Countdown } from "./Countdown";
 import { ChaosMode } from "./ChaosMode";
+import { BackgroundOverlay } from "./BackgroundOverlay";
 import { ComingSoonLink } from "./ComingSoonLink";
 import { backgroundImageStyle, buttonStyle, pageStyle } from "@/lib/style";
 import { getTheme } from "@/lib/themes";
@@ -186,9 +187,10 @@ export function ProfileView({ user, links, preview = false, avatarOverride, qa =
   };
 
   return (
-    <div className={`flex min-h-full flex-col items-center px-5 py-12 ${theme.page}`} style={{ ...pageStyle(style), ...backgroundImageStyle(bgUrl, style) }}>
+    <div className={`isolate flex min-h-full flex-col items-center px-5 py-12 ${theme.page}`} style={{ ...pageStyle(style), ...backgroundImageStyle(bgUrl, style) }}>
+      <BackgroundOverlay kind={style.overlay} />
       <ChaosMode active={Boolean(style.chaos)} />
-      <div className="flex w-full max-w-md flex-1 flex-col items-center">
+      <div className="relative z-[1] flex w-full max-w-md flex-1 flex-col items-center">
         {avatar ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={avatar} alt="" className="h-24 w-24 rounded-full object-cover shadow-lg" />
@@ -371,7 +373,7 @@ export function ProfileView({ user, links, preview = false, avatarOverride, qa =
           </div>
         )}
       </div>
-      <NextLink href="/" className={`mt-12 font-mono text-xs ${theme.muted} hover:underline`} style={mutedStyle}>
+      <NextLink href="/" className={`relative z-[1] mt-12 font-mono text-xs ${theme.muted} hover:underline`} style={mutedStyle}>
         made with linksh.it
       </NextLink>
     </div>
