@@ -34,8 +34,7 @@ export function ComingSoonLink({ title, className, style, children }: {
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-xs rounded-2xl bg-white p-6 text-center text-stone-900 shadow-2xl"
           >
-            <p aria-hidden className="text-4xl">🚧</p>
-            <h2 id="coming-soon-title" className="mt-2 text-2xl font-black">Coming Soon</h2>
+            <h2 id="coming-soon-title" className="text-base font-bold">Coming Soon</h2>
             <p className="mt-1 text-sm text-stone-500">{title} isn&apos;t up yet. Check back soon.</p>
             <button
               type="button"

@@ -307,7 +307,7 @@ function ComingSoonBox({ checked, onChange, className = "" }: { checked: boolean
   return (
     <label className={`flex items-start gap-2 text-sm ${className}`}>
       <input type="checkbox" name="comingSoon" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-4 w-4 accent-lime-500" />
-      <span>🚧 Website isn&apos;t up yet, coming soon <span className="text-stone-500">(no link needed; visitors see a &quot;Coming soon&quot; popup)</span></span>
+      <span>Website isn&apos;t up yet, coming soon <span className="text-stone-500">(no link needed; visitors see a &quot;Coming soon&quot; popup)</span></span>
     </label>
   );
 }
@@ -496,7 +496,7 @@ function LinkRowItem({ link, handle, sections, section }: { link: Link; handle?:
           <p className="truncate font-semibold">
             {link.icon && <span className="mr-1">{link.icon}</span>}
             {link.title}
-            {link.comingSoon && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800">🚧 coming soon</span>}
+            {link.comingSoon && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800">coming soon</span>}
             {link.embed && <span className="ml-2 rounded bg-violet-100 px-1.5 py-0.5 text-xs font-medium text-violet-800">embed</span>}
             {link.music && <span className="ml-2 rounded bg-lime-100 px-1.5 py-0.5 text-xs font-medium text-lime-800">🎵 song player</span>}
             {link.spotlight && <span className="ml-2 rounded bg-yellow-100 px-1.5 py-0.5 text-xs font-medium text-yellow-800">✨ spotlight</span>}
