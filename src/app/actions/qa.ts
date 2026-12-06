@@ -7,7 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { rateLimit } from "@/lib/ratelimit";
 import { clientIp } from "@/lib/request";
 
-export type QAState = { ok?: boolean; error?: string } | undefined;
+export type QAState = { ok?: boolean; error?: string; id?: number } | undefined;
 
 function refresh(handle: string) {
   revalidatePath("/dashboard");
@@ -29,8 +29,8 @@ export async function askQuestion(_prev: QAState, formData: FormData): Promise<Q
     .from(users)
     .where(and(eq(users.id, userId), eq(users.qaEnabled, true), isNull(users.bannedAt)));
   if (!page) return { error: "This page isn't taking questions right now." };
-  await db.insert(questions).values({ userId, body });
-  return { ok: true };
+  const [row] = await db.insert(questions).values({ userId, body }).returning({ id: questions.id });
+  return { ok: true, id: row.id };
 }
 
 /** Turns the Q&A on or off and sets the button text. */
