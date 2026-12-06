@@ -777,6 +777,7 @@ export function LookForm({ user, avatar, background }: { user: { theme: string; 
   const [bg2, setBg2] = useState(s.bg2 ?? "#7b2ff7");
   const [bgDir, setBgDir] = useState<string>(s.bgDir ?? "down");
   const [stealing, setStealing] = useState(false);
+  const [overlayOpacity, setOverlayOpacity] = useState(s.overlayOpacity ?? 100);
 
   const extraFont = FONTS.find((f) => f.more && f.id === s.font);
   const [moreFonts, setMoreFonts] = useState(false);
@@ -788,7 +789,7 @@ export function LookForm({ user, avatar, background }: { user: { theme: string; 
     setLookDraft({ theme: String(data.theme ?? user.theme), style: parseStyle(data) });
   }
   // Controlled bits (colours, presets, stolen palettes) change without a form event.
-  useEffect(publishDraft, [custom, colors, bgMode, bg2, bgDir]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(publishDraft, [custom, colors, bgMode, bg2, bgDir, overlayOpacity]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => setLookDraft(null), []);
 
   function applyPreset(p: (typeof GRADIENT_PRESETS)[number]) {
@@ -1013,6 +1014,21 @@ export function LookForm({ user, avatar, background }: { user: { theme: string; 
             </label>
           ))}
         </div>
+        <label className="mt-3 flex items-center gap-3 text-sm">
+          <span className="font-semibold">Strength</span>
+          <input
+            type="range"
+            name="overlayOpacity"
+            min={10}
+            max={100}
+            step={5}
+            value={overlayOpacity}
+            onChange={(e) => setOverlayOpacity(Number(e.target.value))}
+            aria-valuetext={`${overlayOpacity}%`}
+            className="h-2 flex-1 cursor-pointer accent-lime-500"
+          />
+          <span className="w-10 text-right tabular-nums text-stone-500">{overlayOpacity}%</span>
+        </label>
       </fieldset>
 
       <fieldset>
