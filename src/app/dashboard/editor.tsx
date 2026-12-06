@@ -302,16 +302,38 @@ function CategoryBox({ sections, ideas = GENERAL_CATEGORIES, defaultValue = "", 
   );
 }
 
+/** "Website isn't up yet": the link box becomes optional and visitors get a "Coming soon" popup. */
+function ComingSoonBox({ checked, onChange, className = "" }: { checked: boolean; onChange: (v: boolean) => void; className?: string }) {
+  return (
+    <label className={`flex items-start gap-2 text-sm ${className}`}>
+      <input type="checkbox" name="comingSoon" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-4 w-4 accent-lime-500" />
+      <span>🚧 Website isn&apos;t up yet, coming soon <span className="text-stone-500">(no link needed; visitors see a &quot;Coming soon&quot; popup)</span></span>
+    </label>
+  );
+}
+
+/** Keeps a link's emoji and spotlight when "coming soon" hides the extra options. */
+function KeepExtras({ link }: { link?: Link }) {
+  if (!link) return null;
+  return (
+    <>
+      <input type="hidden" name="icon" value={link.icon} />
+      {link.spotlight && <input type="hidden" name="spotlight" value="on" />}
+    </>
+  );
+}
+
 export function AddLinkForm({ sections = [], ideas, linkPlaceholder = "yourwebsite.com", defaultCategory = "", adultDefault = false }: { sections?: SectionOption[]; ideas?: string[]; linkPlaceholder?: string; defaultCategory?: string; adultDefault?: boolean }) {
   const [state, action, pending] = useActionState(addLink, undefined);
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
+  const [comingSoon, setComingSoon] = useState(false);
   const [key, setKey] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
   const [handled, setHandled] = useState<ActionState>(undefined);
   if (state !== handled) {
     setHandled(state);
-    if (state?.ok) { setUrl(""); setTitle(""); setKey((k) => k + 1); }
+    if (state?.ok) { setUrl(""); setTitle(""); setComingSoon(false); setKey((k) => k + 1); }
   }
   return (
     <form key={key} ref={formRef} action={action} className="grid gap-3 sm:grid-cols-[1fr_1.5fr] sm:items-end">
@@ -320,13 +342,14 @@ export function AddLinkForm({ sections = [], ideas, linkPlaceholder = "yourwebsi
         <input name="title" required maxLength={100} placeholder="My website" value={title} onChange={(e) => setTitle(e.target.value)} className={`${input} mt-1`} />
       </label>
       <label className="block min-w-0">
-        <span className="text-sm font-semibold">Link</span>
-        <input name="url" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder={linkPlaceholder} value={url} onChange={(e) => setUrl(e.target.value)} className={`${input} mt-1`} />
+        <span className="text-sm font-semibold">Link{comingSoon && <span className="font-normal text-stone-500"> (optional)</span>}</span>
+        <input name="url" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder={comingSoon ? "Add it once the site is live" : linkPlaceholder} value={url} onChange={(e) => setUrl(e.target.value)} className={`${input} mt-1`} />
       </label>
+      <ComingSoonBox checked={comingSoon} onChange={setComingSoon} className="sm:col-span-2" />
       <CategoryBox key={key} sections={sections} ideas={ideas} defaultValue={defaultCategory} className="sm:col-span-2" />
       <button disabled={pending} className={`${btn} sm:col-span-2 sm:justify-self-start`}>{pending ? "Adding…" : "Add link"}</button>
       {state?.error && <p className="text-sm font-semibold text-red-600 sm:col-span-2">{state.error}</p>}
-      <LinkExtras
+      {!comingSoon && <LinkExtras
         url={url}
         adultDefault={adultDefault}
         onSoundCloud={() => {
@@ -335,7 +358,7 @@ export function AddLinkForm({ sections = [], ideas, linkPlaceholder = "yourwebsi
           const el = formRef.current?.elements.namedItem("url");
           if (el instanceof HTMLInputElement) requestAnimationFrame(() => { el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
         }}
-      />
+      />}
     </form>
   );
 }
@@ -435,6 +458,7 @@ function LinkRowItem({ link, handle, sections, section }: { link: Link; handle?:
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [url, setUrl] = useState(link.url);
+  const [comingSoon, setComingSoon] = useState(link.comingSoon);
   const [state, action, pending] = useActionState(async (prev: ActionState, fd: FormData) => {
     const result = await updateLink(prev, fd);
     if (result?.ok) setEditing(false);
@@ -450,9 +474,10 @@ function LinkRowItem({ link, handle, sections, section }: { link: Link; handle?:
         <form action={action} className="grid gap-2">
           <input type="hidden" name="id" value={link.id} />
           <input name="title" defaultValue={link.title} required maxLength={100} className={input} />
-          <input name="url" value={url} onChange={(e) => setUrl(e.target.value)} required className={input} />
+          <input name="url" value={url} onChange={(e) => setUrl(e.target.value)} required={!comingSoon} placeholder={comingSoon ? "Link (optional): add it once the site is live" : undefined} className={input} />
+          {!link.offerId && <ComingSoonBox checked={comingSoon} onChange={setComingSoon} />}
           {!link.offerId && <CategoryBox sections={sections} defaultValue={sections.find((s) => String(s.id) === section)?.title ?? ""} />}
-          <LinkExtras link={link} url={url} />
+          {comingSoon ? <KeepExtras link={link} /> : <LinkExtras link={link} url={url} />}
           {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
           <div className="flex gap-2">
             <button disabled={pending} className={btn}>Save</button>
@@ -471,6 +496,7 @@ function LinkRowItem({ link, handle, sections, section }: { link: Link; handle?:
           <p className="truncate font-semibold">
             {link.icon && <span className="mr-1">{link.icon}</span>}
             {link.title}
+            {link.comingSoon && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800">🚧 coming soon</span>}
             {link.embed && <span className="ml-2 rounded bg-violet-100 px-1.5 py-0.5 text-xs font-medium text-violet-800">embed</span>}
             {link.music && <span className="ml-2 rounded bg-lime-100 px-1.5 py-0.5 text-xs font-medium text-lime-800">🎵 song player</span>}
             {link.spotlight && <span className="ml-2 rounded bg-yellow-100 px-1.5 py-0.5 text-xs font-medium text-yellow-800">✨ spotlight</span>}
@@ -482,7 +508,7 @@ function LinkRowItem({ link, handle, sections, section }: { link: Link; handle?:
             {link.lockCode && <span className="ml-2 rounded bg-stone-200 px-1.5 py-0.5 text-xs font-medium text-stone-700">🔒 locked</span>}
             {link.offerId && <span className="ml-2 rounded bg-lime-100 px-1.5 py-0.5 text-xs font-medium text-lime-800" title="Pinned to the bottom of your page with an affiliate disclaimer">💸 marketplace</span>}
           </p>
-          <p className="truncate text-sm text-stone-500">{link.url}</p>
+          <p className="truncate text-sm text-stone-500">{link.url || (link.comingSoon ? "No link yet" : "")}</p>
           {label && <span className={`mt-1 inline-block rounded px-1.5 py-0.5 text-xs ${label.cls}`}>{label.text}</span>}
         </div>
         <span className="hidden shrink-0 rounded-full bg-stone-100 px-2 py-1 text-xs text-stone-600 sm:inline">

@@ -15,6 +15,7 @@ import { AskBox } from "./AskBox";
 import { QAFeed } from "./QAFeed";
 import { Countdown } from "./Countdown";
 import { ChaosMode } from "./ChaosMode";
+import { ComingSoonLink } from "./ComingSoonLink";
 import { backgroundImageStyle, buttonStyle, pageStyle } from "@/lib/style";
 import { getTheme } from "@/lib/themes";
 
@@ -24,7 +25,7 @@ export type ProfileData = Pick<User, "id" | "handle" | "displayName" | "bio" | "
   tips: Tips;
 };
 
-export type ProfileLink = Pick<LinkRow, "id" | "title" | "url" | "embed" | "sensitive" | "spotlight" | "icon" | "offerId" | "thumbVersion" | "discountCode" | "heading" | "music" | "videoUrl" | "price" | "latest"> & { dropsAt?: Date | null } & {
+export type ProfileLink = Pick<LinkRow, "id" | "title" | "url" | "embed" | "sensitive" | "spotlight" | "icon" | "offerId" | "thumbVersion" | "discountCode" | "heading" | "music" | "videoUrl" | "price" | "latest"> & { comingSoon?: boolean } & { dropsAt?: Date | null } & {
   locked?: boolean;
 };
 
@@ -293,14 +294,8 @@ export function ProfileView({ user, links, preview = false, avatarOverride, qa =
               );
             }
             const brand = l.icon ? null : iconForUrl(l.url);
-            const anchor = (
-              <a
-                href={preview ? l.url : `/go/${l.id}`}
-                target={preview ? "_blank" : undefined}
-                rel={`noopener noreferrer nofollow${l.offerId ? " sponsored" : ""}`}
-                className={`${btnClass} relative ${l.spotlight ? "spotlight" : ""}`}
-                style={btnStyle}
-              >
+            const inner = (
+              <>
                 {l.thumbVersion > 0 ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={`/thumb/${l.id}?v=${l.thumbVersion}`} alt="" className="absolute left-1.5 top-1/2 h-11 w-11 -translate-y-1/2 rounded-lg object-cover" />
@@ -316,6 +311,24 @@ export function ProfileView({ user, links, preview = false, avatarOverride, qa =
                   </span>
                 )}
                 {l.locked && <span aria-label="Needs a code" className="absolute right-4 top-1/2 -translate-y-1/2 text-base leading-none">🔒</span>}
+              </>
+            );
+            if (l.comingSoon) {
+              return (
+                <li key={l.id}>
+                  <ComingSoonLink title={l.title} className={`${btnClass} relative ${l.spotlight ? "spotlight" : ""}`} style={btnStyle}>{inner}</ComingSoonLink>
+                </li>
+              );
+            }
+            const anchor = (
+              <a
+                href={preview ? l.url : `/go/${l.id}`}
+                target={preview ? "_blank" : undefined}
+                rel={`noopener noreferrer nofollow${l.offerId ? " sponsored" : ""}`}
+                className={`${btnClass} relative ${l.spotlight ? "spotlight" : ""}`}
+                style={btnStyle}
+              >
+                {inner}
               </a>
             );
             return (

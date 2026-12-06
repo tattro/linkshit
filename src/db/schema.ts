@@ -230,6 +230,8 @@ export const links = pgTable(
     music: jsonb("music").$type<MusicLinks>(),
     // Musicians: one song shown big at the top of the page with a player
     featured: boolean("featured").notNull().default(false),
+    // "Website isn't up yet": no link needed; visitors get a "Coming soon" popup
+    comingSoon: boolean("coming_soon").notNull().default(false),
     // Optional music video that plays at the top instead of the audio player (featured song only)
     videoUrl: text("video_url"),
     // Visitors from these countries go somewhere else (e.g. the UK store)
