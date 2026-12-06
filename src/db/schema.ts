@@ -37,6 +37,7 @@ export type Style = {
   font?: string; // id from FONTS in lib/style.ts
   bgTint?: "dark" | "light"; // wash over a background photo so text stays readable
   overlay?: "flames" | "stars" | "code" | "aurora" | "ripple"; // animated layer over the background (lib/overlays.ts)
+  overlayOpacity?: number; // 10–90 (%); unset means fully visible
 };
 
 export const users = pgTable(

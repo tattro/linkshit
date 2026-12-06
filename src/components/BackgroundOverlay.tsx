@@ -9,7 +9,7 @@ import { createEngine, RENDER_SCALE } from "./overlay/engines";
  * the phone frame ([data-chaos-bounds]) so the preview matches what visitors see.
  * Visitors who prefer reduced motion get a single still frame.
  */
-export function BackgroundOverlay({ kind }: { kind?: string }) {
+export function BackgroundOverlay({ kind, opacity }: { kind?: string; opacity?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -88,6 +88,7 @@ export function BackgroundOverlay({ kind }: { kind?: string }) {
       aria-hidden
       data-chaos-safe
       className="pointer-events-none fixed inset-0 z-0 h-full w-full"
+      style={opacity ? { opacity: opacity / 100 } : undefined}
     />
   );
 }

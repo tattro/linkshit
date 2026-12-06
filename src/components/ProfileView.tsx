@@ -188,7 +188,7 @@ export function ProfileView({ user, links, preview = false, avatarOverride, qa =
 
   return (
     <div className={`isolate flex min-h-full flex-col items-center px-5 py-12 ${theme.page}`} style={{ ...pageStyle(style), ...backgroundImageStyle(bgUrl, style) }}>
-      <BackgroundOverlay kind={style.overlay} />
+      <BackgroundOverlay kind={style.overlay} opacity={style.overlayOpacity} />
       <ChaosMode active={Boolean(style.chaos)} />
       <div className="relative z-[1] flex w-full max-w-md flex-1 flex-col items-center">
         {avatar ? (
