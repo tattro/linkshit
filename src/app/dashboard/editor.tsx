@@ -1172,7 +1172,7 @@ export function QASettings({ enabled, prompt, waiting, answered }: {
   return (
     <div className="space-y-4">
       <form action={action} className="space-y-3">
-        <p className="-mt-2 text-sm text-stone-500">Visitors ask you anything, anonymously. Nothing shows on your page until you answer it, then it joins a scrollable Q&amp;A feed.</p>
+        <p className="-mt-2 text-sm text-stone-500">Visitors ask you anything, anonymously. Nothing shows on your page until you answer it. Answered ones go in a Q&amp;A list under your button that visitors tap to open, and whoever asked gets a heads-up when they come back.</p>
         <label className="flex items-center gap-2 text-sm font-semibold">
           <input type="checkbox" name="qaEnabled" defaultChecked={enabled} className="h-4 w-4 accent-lime-500" />
           Let visitors ask me anonymous questions

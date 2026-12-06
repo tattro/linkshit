@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { askQuestion } from "@/app/actions/qa";
+import { rememberAsked } from "./QAFeed";
 
 /** "Talk to me": anonymous questions. Nothing shows publicly until the owner answers it. */
 export function AskBox({ userId, prompt, buttonClass, buttonStyle, preview }: {
@@ -17,7 +18,11 @@ export function AskBox({ userId, prompt, buttonClass, buttonStyle, preview }: {
   const [handled, setHandled] = useState(state);
   if (state !== handled) {
     setHandled(state);
-    if (state?.ok) { setSent((n) => n + 1); setOpen(false); }
+    if (state?.ok) {
+      setSent((n) => n + 1);
+      setOpen(false);
+      if (state.id) rememberAsked(userId, state.id);
+    }
   }
   const title = prompt || "💬 Talk to me";
   if (!open) {
@@ -26,7 +31,7 @@ export function AskBox({ userId, prompt, buttonClass, buttonStyle, preview }: {
         <button type="button" onClick={() => setOpen(true)} className={`w-full ${buttonClass}`} style={buttonStyle}>
           {title}
         </button>
-        {sent > 0 && <p className="text-center text-sm font-semibold">Sent anonymously. If they answer, it shows up below. 🕵️</p>}
+        {sent > 0 && <p className="text-center text-sm font-semibold">Sent anonymously. If they answer, it shows up below, and we&apos;ll point it out when you come back. 🕵️</p>}
       </div>
     );
   }

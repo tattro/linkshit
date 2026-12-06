@@ -12,6 +12,7 @@ import { DiscountLink } from "./DiscountLink";
 import { SignupBox } from "./SignupBox";
 import { ContactBox } from "./ContactBox";
 import { AskBox } from "./AskBox";
+import { QAFeed } from "./QAFeed";
 import { Countdown } from "./Countdown";
 import { ChaosMode } from "./ChaosMode";
 import { backgroundImageStyle, buttonStyle, pageStyle } from "@/lib/style";
@@ -342,21 +343,7 @@ export function ProfileView({ user, links, preview = false, avatarOverride, qa =
           <div className="mt-6 w-full">
             <AskBox userId={user.id} prompt={user.qaPrompt} buttonClass={btnClass} buttonStyle={btnStyle} preview={preview} />
             {qa.length > 0 && (
-              <div className="tint mt-3 rounded-xl [--tint:0.05]">
-              <ul className="max-h-[28rem] space-y-3 overflow-y-auto p-3" aria-label="Questions and answers">
-                {qa.map((x) => (
-                  <li key={x.id} className="space-y-1.5">
-                    <p className="w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-bl-sm tint px-3 py-2 text-sm">
-                      <span className={`block text-[11px] font-semibold ${theme.muted}`} style={mutedStyle}>🕵️ Anonymous</span>
-                      {x.body}
-                    </p>
-                    <p className={`ml-auto w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-sm px-3 py-2 text-sm ${btnClass}`} style={btnStyle}>
-                      {x.answer}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-              </div>
+              <QAFeed userId={user.id} qa={qa.map(({ id, body, answer }) => ({ id, body, answer }))} buttonClass={btnClass} buttonStyle={btnStyle} mutedClass={theme.muted} mutedStyle={mutedStyle} />
             )}
           </div>
         )}
