@@ -15,7 +15,7 @@ import { deletePage } from "@/app/actions/pages";
 import { stealLook, undoSteal } from "@/app/actions/steal";
 import { setAdvertiserOptIn } from "@/app/actions/marketplace";
 import type { Link, Socials, Style, Tips } from "@/db/schema";
-import { setLookDraft } from "./lookDraft";
+import { LOOK_FORM_ID, lookKey, setLookDraft } from "./lookDraft";
 import { AvatarCropper } from "./AvatarCropper";
 import { GENERAL_CATEGORIES } from "@/lib/creatorTypes";
 import { isMusicUrl, isSpotifySong } from "@/lib/music";
@@ -782,15 +782,32 @@ export function LookForm({ user, avatar, background }: { user: { theme: string; 
   const extraFont = FONTS.find((f) => f.more && f.id === s.font);
   const [moreFonts, setMoreFonts] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  // What the form reads as when it first renders, i.e. what's saved and on the public page.
+  // The form remounts after every save that changes the look, so this resets then.
+  const savedKey = useRef<string | null>(null);
+  const [dirty, setDirty] = useState(false);
   function publishDraft() {
     const form = formRef.current;
     if (!form) return;
     const data = Object.fromEntries(new FormData(form));
-    setLookDraft({ theme: String(data.theme ?? user.theme), style: parseStyle(data) });
+    const theme = String(data.theme ?? user.theme);
+    const style = parseStyle(data);
+    const key = lookKey(theme, style);
+    savedKey.current ??= key;
+    const changed = key !== savedKey.current;
+    setDirty(changed);
+    setLookDraft({ theme, style, dirty: changed });
   }
   // Controlled bits (colours, presets, stolen palettes) change without a form event.
   useEffect(publishDraft, [custom, colors, bgMode, bg2, bgDir, overlayOpacity]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => setLookDraft(null), []);
+  // The preview shows unsaved changes, so leaving now would leave the public page looking different.
+  useEffect(() => {
+    if (!dirty || pending) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    addEventListener("beforeunload", warn);
+    return () => removeEventListener("beforeunload", warn);
+  }, [dirty, pending]);
 
   function applyPreset(p: (typeof GRADIENT_PRESETS)[number]) {
     setCustom(true);
@@ -815,7 +832,7 @@ export function LookForm({ user, avatar, background }: { user: { theme: string; 
     }
   }
   return (
-    <form ref={formRef} action={action} onChange={publishDraft} className="space-y-5">
+    <form id={LOOK_FORM_ID} ref={formRef} action={action} onChange={publishDraft} className="space-y-5">
       <fieldset>
         <legend className="mb-2 text-sm font-semibold">Theme</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -1041,10 +1058,15 @@ export function LookForm({ user, avatar, background }: { user: { theme: string; 
         </label>
       </fieldset>
 
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+      {/* Sticks to the bottom of the screen while there are unsaved changes, so Save is always in reach */}
+      <div className={`flex flex-wrap items-center gap-x-6 gap-y-3 ${dirty ? "sticky bottom-0 z-10 -mx-2 rounded-xl px-2 py-2 shadow-lg" : ""}`} style={dirty ? { backgroundColor: "#fef3c7" } : undefined}>
         <div className="flex items-center gap-3">
           <button disabled={pending} className={btn}>{pending ? "Saving…" : "Save look"}</button>
-          <Saved show={!!state?.ok && !pending} />
+          {dirty && !pending ? (
+            <span className="text-sm font-semibold" style={{ color: "#92400e" }}>Unsaved. Your live page still has the old look.</span>
+          ) : (
+            <Saved show={!!state?.ok && !pending} />
+          )}
         </div>
         {/* Always warning red: a plain hex colour (older iPhones skip Tailwind's newer colour format)
             and data-keep-colors so dashboard dark mode doesn't flip it */}
